@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Orvix</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23f5f1ea'/%3E%3Cg transform='translate(-710 -326)'%3E%3Cpath fill='%2312263f' d='M741 487V404a59 59 0 0 1 118 0v83h-29.5v-77a29.5 29.5 0 0 0-59 0v77z'/%3E%3Ccircle cx='800' cy='457' r='13.5' fill='%23c87759'/%3E%3C/g%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#f5f1ea;--ink:#12263f;--clay:#c87759;--night:#1c1f3b;--mint:#4fe0bd;--coral:#ff6b6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -37,6 +38,7 @@ h2{font-size:clamp(1.8rem,4vw,3rem)}
 section.about{padding:18vh 8vw;max-width:900px}
 .about p{margin-top:20px;max-width:34em}
 .btn{display:inline-block;margin-top:32px;padding:13px 28px;border-radius:99px 99px 0 0;background:var(--ink);color:var(--paper);text-decoration:none}
+.btn.alt{margin-left:12px;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 footer{padding:32px 5vw;border-top:1px solid #12263f33;font-size:.9rem}
 #team{display:none;padding:130px 6vw 10vh;min-height:100vh}
 .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:40px 24px;margin-top:56px;max-width:1100px}
@@ -49,7 +51,14 @@ footer{padding:32px 5vw;border-top:1px solid #12263f33;font-size:.9rem}
 .person small{display:block}
 .person em{display:none;font-style:normal;font-size:.95rem;margin-top:8px}
 .person[aria-expanded=true] em{display:block}
-body.t #home{display:none}body.t #team{display:block}
+body.t #home,body.b #home{display:none}body.t #team,body.b #blog{display:block}
+#blog{display:none;padding:130px 8vw 10vh;min-height:100vh;max-width:900px}
+#posts{margin-top:40px}
+.post{display:block;color:inherit;text-decoration:none;padding:24px 0;border-bottom:1px solid #12263f33}
+.post strong{display:block;font-size:1.4rem;font-weight:500}
+.post:hover strong{color:var(--clay)}
+#article p{margin-top:18px;max-width:36em}
+#article a{color:inherit;display:inline-block;margin-bottom:28px}
 #heart{transform-origin:5.5px 10.5px}
 #heart.beat{animation:beat 1.1s ease-in-out infinite}
 @keyframes beat{0%,40%,100%{transform:scale(1)}10%{transform:scale(1.3)}20%{transform:scale(1.05)}30%{transform:scale(1.22)}}
@@ -57,7 +66,7 @@ body.t #home{display:none}body.t #team{display:block}
 </style>
 </head>
 <body>
-<nav><a href="#home">ORVIX</a><div><a href="#robot">Nurse Robot</a><a href="#team">Team</a></div></nav>
+<nav><a href="#home">ORVIX</a><div><a href="#robot">Nurse Robot</a><a href="#team">Team</a><a href="#blog">Blog</a></div></nav>
 
 <main id="home">
 <div id="door"><div class="stick">
@@ -87,7 +96,9 @@ body.t #home{display:none}body.t #team{display:block}
 <section class="about">
   <h2>A doorway to a gentler kind of care</h2>
   <p>Orvix is a robotics company. Nurse Robot is our first step: a small, friendly machine designed with care settings in mind.</p>
-  <a class="btn" href="#team">Meet the team</a>
+  <a class="btn" href="#team">Meet the Team</a>
+  <a class="btn alt" href="#blog">Read the Blog</a>
+
 </section>
 <footer>© 2026 Orvix</footer>
 </main>
@@ -98,8 +109,18 @@ body.t #home{display:none}body.t #team{display:block}
   <div class="people" id="people"></div>
 </main>
 
+<main id="blog">
+  <div id="list"><h2>From the Orvix team</h2><div id="posts"></div></div>
+  <article id="article" hidden></article>
+</main>
+
 <script>
-// Add your video here: a file name beside this page, or a data: URI
+// Blog posts, newest first. Hosted here: give an id and text (one string per paragraph).
+// Hosted on a member's own site: give a url instead.
+const POSTS=[
+{id:"welcome",title:"Welcome to the Orvix blog",author:"Orvix team",date:"December 2026",text:["This is where we will share what we are building and learning.","Follow along as Nurse Bot takes shape."]},
+{url:"https://example.com",title:"Example of a post on a member’s website",author:"Member 1",date:"December 2026"}
+];// Add your video here: a file name beside this page, or a data: URI
 const VIDEO_SRC="";
 // Edit your team here: name, role, short bio
 const TEAM=[
@@ -174,8 +195,22 @@ TEAM.forEach(([name,role,bio])=>{
   $('people').append(b);
 });
 
+const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+POSTS.forEach(p=>{
+  const a=el('a','',$('posts'));a.className='post';a.href=p.url||'#post-'+p.id;
+  if(p.url){a.target='_blank';a.rel='noopener'}
+  el('strong',p.title,a);el('span',`${p.author}, ${p.date}${p.url?' (opens their website)':''}`,a);
+});
+
 function route(){
-  const h=location.hash;document.body.classList.toggle('t',h=='#team');
+  const h=location.hash,post=POSTS.find(p=>!p.url&&h=='#post-'+p.id);
+  document.body.className=h=='#team'?'t':h=='#blog'||post?'b':'';
+  $('list').hidden=!!post;$('article').hidden=!post;$('article').textContent='';
+  if(post){
+    el('a','Back to all posts',$('article')).href='#blog';
+    el('h2',post.title,$('article'));el('p',`${post.author}, ${post.date}`,$('article'));
+    post.text.forEach(t=>el('p',t,$('article')));
+  }
   if(h=='#robot')scrollTo(0,$('door').offsetHeight-innerHeight);else scrollTo(0,0);
   scroll();
 }
